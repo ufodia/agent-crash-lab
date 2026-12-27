@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Link the app back to the Selimoglu studio and keep one support link, in the footer.
+
 ## Reliability fixes — 2026-11-13
 
 - Normalize replay imports to validated trace fields so unchecked extensions cannot break export.
