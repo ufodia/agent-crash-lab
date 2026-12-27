@@ -1,4 +1,4 @@
-export const scenarioIds = ['timeout-after-commit', 'duplicate-delivery', 'partial-batch', 'stale-state', 'out-of-order-reply'] as const;
+export const scenarioIds = ['timeout-after-commit', 'duplicate-delivery', 'partial-batch', 'stale-state', 'out-of-order-reply', 'late-lookup'] as const;
 export type ScenarioId = typeof scenarioIds[number];
 export type Policy = 'naive' | 'safe';
 export type Tone = 'info' | 'success' | 'warning' | 'failure';
@@ -12,6 +12,7 @@ export const scenarios: Scenario[] = [
   { id: 'partial-batch', name: 'Half a job', caption: 'PARTIAL BATCH', question: 'Two of three files were published before a crash. Where do you resume?', invariant: 'Each file must be published exactly once, including after restart.' },
   { id: 'stale-state', name: 'Yesterday’s numbers', caption: 'STALE STATE', question: 'A colleague changed the budget after the agent read it. Whose work survives?', invariant: 'A stale write must not overwrite a concurrent update.' },
   { id: 'out-of-order-reply', name: 'Back to the future', caption: 'OUT-OF-ORDER REPLY', question: 'The newer response arrives first. Can an old response roll the UI backward?', invariant: 'Displayed state must never regress to an older revision.' },
+  { id: 'late-lookup', name: 'The late result', caption: 'EMPTY LOOKUP', question: 'A video job is still running when its first lookup returns empty. Should the agent render again?', invariant: 'One logical video job must produce exactly one render.' },
 ];
 
 /** Build a repeatable local simulation. Nothing outside this data structure is changed. */
@@ -33,6 +34,22 @@ export function simulate(scenario: ScenarioId, policy: Policy): Trace {
     add('Retry begins', safe ? 'Reuse the original key; do not infer failure from a timeout.' : 'Treat missing confirmation as a failed operation.', 'agent', 'warning');
     commit('invoice:104'); violations = safe ? 0 : 1;
     add(safe ? 'Existing result returned' : 'Second delivery committed', safe ? 'The server recognizes the key and returns the original result.' : 'Two physical deliveries now exist for one logical task.', 'store', safe ? 'success' : 'failure');
+  } else if (scenario === 'late-lookup') {
+    add('Job accepted', 'Request video render with logical operation ID video:104.');
+    value = 'Render pending'; add('Session lost', 'The provider may still be working after the client disconnects.', 'network', 'warning');
+    add('First lookup empty', 'The result is not indexed yet. An empty lookup does not establish failure.', 'store', 'warning');
+    if (safe) {
+      add('Keep job pending', 'Poll the original operation ID within a bounded window; do not submit a new render.');
+      effects.push('render:104'); value = 'Original render complete';
+      add('Original render completes', 'The original job commits one render.', 'store', 'success');
+      add('Reconcile original result', 'The next lookup finds the original operation. No second render was submitted.', 'agent', 'success');
+    } else {
+      add('Submit a second render', 'Treat the empty lookup as proof that the first job failed.', 'network', 'warning');
+      effects.push('render:104'); value = 'Second render complete';
+      add('Second render commits', 'The replacement job creates a durable render.', 'store', 'warning');
+      effects.push('render:104'); value = 'Two renders complete'; violations = 1;
+      add('Original result arrives late', 'The original job also completes, duplicating the logical operation.', 'store', 'failure');
+    }
   } else if (scenario === 'partial-batch') {
     add('Batch accepted', 'Publish report-A, report-B, and report-C. Each file has a stable operation ID.');
     commit('publish:A'); value = '1 of 3 unique files'; add('First file published', 'report-A is durable.', 'store', 'success');

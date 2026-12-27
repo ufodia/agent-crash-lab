@@ -18,6 +18,14 @@ describe('durable side effects', () => {
     expect(simulate('stale-state', 'naive').snapshots.at(-1)!.value).toBe('$110 · revision 3');
   });
   it('keeps the newest response', () => expect(simulate('out-of-order-reply', 'safe').snapshots.at(-1)!.value).toBe('Sent · revision 2'));
+  it('waits for a late result after an empty lookup without rendering twice', () => {
+    const safe = simulate('late-lookup', 'safe').snapshots;
+    const naive = simulate('late-lookup', 'naive').snapshots;
+    expect(safe.find(s => s.event.label === 'First lookup empty')!.effects).toEqual([]);
+    expect(safe.map(s => s.event.label)).toContain('Keep job pending');
+    expect(safe.at(-1)!.effects).toEqual(['render:104']);
+    expect(naive.at(-1)!.effects).toEqual(['render:104', 'render:104']);
+  });
   for (const scenario of scenarioIds) it(`has repeatable failure and recovery for ${scenario}`, () => {
     const safe = simulate(scenario, 'safe');
     expect(safe).toEqual(simulate(scenario, 'safe'));

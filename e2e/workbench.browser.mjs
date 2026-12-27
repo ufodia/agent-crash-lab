@@ -54,3 +54,14 @@ test('a delayed trace cannot replace a newer scenario selection',async({page})=>
   await expect(page.locator('#scenario-caption')).toHaveText('DUPLICATE DELIVERY');
   await expect(page.locator('#left-name')).toHaveText('Naive policy');
 });
+
+test('late lookup compares a second render with waiting for the original',async({page})=>{
+  await page.goto('/');
+  await page.getByRole('button',{name:/The late result/}).click();
+  for(let n=0;n<6;n++) await page.locator('#step').click();
+  await expect(page.locator('#naive-effects')).toHaveText('2');
+  await expect(page.locator('#safe-effects')).toHaveText('1');
+  await expect(page.locator('#safe-violations')).toHaveText('0 violations');
+  await expect(page.getByText('First lookup empty',{exact:true})).toBeVisible();
+  await expect(page.getByText('Original result arrives late',{exact:true})).toBeVisible();
+});
