@@ -65,3 +65,15 @@ test('late lookup compares a second render with waiting for the original',async(
   await expect(page.getByText('First lookup empty',{exact:true})).toBeVisible();
   await expect(page.getByText('Original result arrives late',{exact:true})).toBeVisible();
 });
+
+test('late handoff exposes the original operation ID after the polling window',async({page})=>{
+  await page.goto('/');
+  await page.getByRole('button',{name:/One tick too late/}).click();
+  for(let n=0;n<5;n++) await page.locator('#step').click();
+  await expect(page.getByText('Guarded: Hand off for review - Show original operation ID video:104 and the unknown outcome. Check this ID before considering another render.')).toBeVisible();
+  await expect(page.locator('#safe-value')).toHaveText('Review pending: video:104');
+  for(let n=0;n<2;n++) await page.locator('#step').click();
+  await expect(page.locator('#naive-effects')).toHaveText('2');
+  await expect(page.locator('#safe-effects')).toHaveText('1');
+  await expect(page.locator('#safe-violations')).toHaveText('0 violations');
+});

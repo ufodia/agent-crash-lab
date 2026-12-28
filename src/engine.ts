@@ -1,4 +1,4 @@
-export const scenarioIds = ['timeout-after-commit', 'duplicate-delivery', 'partial-batch', 'stale-state', 'out-of-order-reply', 'late-lookup'] as const;
+export const scenarioIds = ['timeout-after-commit', 'duplicate-delivery', 'partial-batch', 'stale-state', 'out-of-order-reply', 'late-lookup', 'late-handoff'] as const;
 export type ScenarioId = typeof scenarioIds[number];
 export type Policy = 'naive' | 'safe';
 export type Tone = 'info' | 'success' | 'warning' | 'failure';
@@ -12,6 +12,7 @@ export const scenarios: Scenario[] = [
   { id: 'partial-batch', name: 'Half a job', caption: 'PARTIAL BATCH', question: 'Two of three files were published before a crash. Where do you resume?', invariant: 'Each file must be published exactly once, including after restart.' },
   { id: 'stale-state', name: 'Yesterday’s numbers', caption: 'STALE STATE', question: 'A colleague changed the budget after the agent read it. Whose work survives?', invariant: 'A stale write must not overwrite a concurrent update.' },
   { id: 'out-of-order-reply', name: 'Back to the future', caption: 'OUT-OF-ORDER REPLY', question: 'The newer response arrives first. Can an old response roll the UI backward?', invariant: 'Displayed state must never regress to an older revision.' },
+  { id: 'late-handoff', name: 'One tick too late', caption: 'POLLING WINDOW EXPIRED', question: 'The result arrives one tick after polling ends. Can a human reconcile the original job?', invariant: 'An unknown outcome must not trigger a second render.' },
   { id: 'late-lookup', name: 'The late result', caption: 'EMPTY LOOKUP', question: 'A video job is still running when its first lookup returns empty. Should the agent render again?', invariant: 'One logical video job must produce exactly one render.' },
 ];
 
@@ -34,6 +35,25 @@ export function simulate(scenario: ScenarioId, policy: Policy): Trace {
     add('Retry begins', safe ? 'Reuse the original key; do not infer failure from a timeout.' : 'Treat missing confirmation as a failed operation.', 'agent', 'warning');
     commit('invoice:104'); violations = safe ? 0 : 1;
     add(safe ? 'Existing result returned' : 'Second delivery committed', safe ? 'The server recognizes the key and returns the original result.' : 'Two physical deliveries now exist for one logical task.', 'store', safe ? 'success' : 'failure');
+  } else if (scenario === 'late-handoff') {
+    add('Job accepted', 'Request video render with operation ID video:104.');
+    value = 'Render pending'; add('Session lost', 'The provider may still be working after disconnect.', 'network', 'warning');
+    add('First lookup empty', 'An empty lookup leaves the outcome unknown.', 'store', 'warning');
+    add('Polling window expires', 'The bounded polling window ends without a result.', 'agent', 'warning');
+    if (safe) {
+      value = 'Review pending: video:104';
+      add('Hand off for review', 'Show original operation ID video:104 and the unknown outcome. Check this ID before considering another render.', 'agent', 'warning');
+      effects.push('render:104'); value = 'Original result available: video:104';
+      add('Original result appears', 'One tick after the window closes, the original job completes.', 'store', 'success');
+      value = 'Reconciled: video:104';
+      add('Reconcile by operation ID', 'The reviewer finds the original result using video:104. No second render was submitted.', 'agent', 'success');
+    } else {
+      add('Submit another render', 'Treat the expired window as failure and submit a replacement.', 'network', 'warning');
+      effects.push('render:104'); value = 'Original render complete';
+      add('Original result appears', 'The original job completes one tick after the window closes.', 'store', 'warning');
+      effects.push('render:104'); value = 'Two renders complete'; violations = 1;
+      add('Replacement also completes', 'Two renders now exist for one logical job.', 'store', 'failure');
+    }
   } else if (scenario === 'late-lookup') {
     add('Job accepted', 'Request video render with logical operation ID video:104.');
     value = 'Render pending'; add('Session lost', 'The provider may still be working after the client disconnects.', 'network', 'warning');

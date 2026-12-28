@@ -29,7 +29,7 @@ npm run dev
 
 Open the local URL printed by Vite, select **The missing receipt**, and click **Run experiment**. The naive policy commits two deliveries; the guarded policy returns the existing delivery. Nothing is sent to a real account.
 
-## Six ways to break a workflow
+## Seven ways to break a workflow
 
 | Experiment | Injected failure | Pattern you can inspect |
 | --- | --- | --- |
@@ -39,6 +39,7 @@ Open the local URL printed by Vite, select **The missing receipt**, and click **
 | Yesterday’s numbers | Another writer updates state after a read | Revision preconditions and rebasing |
 | Back to the future | An old response arrives after a new response | Monotonic revision guard |
 | The late result | A video lookup is initially empty while the original render is pending | Bounded polling and reconciliation by operation ID |
+| One tick too late | The original render completes after the polling window | Hand off the original operation ID for review before any new render |
 
 The ledger counts **all successful durable effects**, including a colleague's update in the stale-state scenario. A violation is a broken scenario invariant; it is not a security or model-quality score.
 

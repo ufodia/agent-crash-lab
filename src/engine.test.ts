@@ -26,6 +26,15 @@ describe('durable side effects', () => {
     expect(safe.at(-1)!.effects).toEqual(['render:104']);
     expect(naive.at(-1)!.effects).toEqual(['render:104', 'render:104']);
   });
+  it('hands off the original ID when the result arrives after the window', () => {
+    const safe = simulate('late-handoff', 'safe').snapshots;
+    const handoff = safe.find(s => s.event.label === 'Hand off for review')!;
+    expect(handoff.value).toContain('video:104');
+    expect(handoff.event.detail).toContain('video:104');
+    expect(handoff.effects).toEqual([]);
+    expect(safe.at(-1)!.effects).toEqual(['render:104']);
+    expect(simulate('late-handoff', 'naive').snapshots.at(-1)!.effects).toEqual(['render:104', 'render:104']);
+  });
   for (const scenario of scenarioIds) it(`has repeatable failure and recovery for ${scenario}`, () => {
     const safe = simulate(scenario, 'safe');
     expect(safe).toEqual(simulate(scenario, 'safe'));

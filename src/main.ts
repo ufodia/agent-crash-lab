@@ -11,7 +11,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   <div class="controls"><button id="play" class="primary">▶ Run experiment</button><button id="step">Step →</button><button id="reset">↺ Reset</button><label class="speed">Pace <select id="pace"><option value="1000">1 second</option><option value="500">0.5 seconds</option><option value="2000">2 seconds</option></select></label><span id="step-count" class="step-count">STEP 0 / 6</span></div>
   <div class="invariant"><span>THE RULE THAT SHOULD SURVIVE</span><p id="invariant"></p></div></div></section>
   <section class="trace-section"><div class="trace-heading"><div><p class="section-label">02 / INSPECT THE EVIDENCE</p><h2>Every action leaves a trace.</h2></div><div class="trace-actions"><button id="export">↓ Export traces</button><button id="import">↑ Replay a trace</button><input id="trace-file" type="file" accept=".json,application/json" hidden></div></div><p id="error" class="error" role="alert" hidden></p><div id="timeline" class="timeline"><p class="empty">The lab is quiet. Run an experiment or step through one event at a time.</p></div></section>
-  <section class="how"><article><span>01</span><h3>Choose your accident</h3><p>Six common failure modes, with the same input for both policies.</p></article><article><span>02</span><h3>Watch durable state</h3><p>Count committed effects, not optimistic success messages.</p></article><article><span>03</span><h3>Take the evidence</h3><p>Export JSON snapshots or import a trace from your own adapter.</p></article></section>
+  <section class="how"><article><span>01</span><h3>Choose your accident</h3><p>Seven common failure modes, with the same input for both policies.</p></article><article><span>02</span><h3>Watch durable state</h3><p>Count committed effects, not optimistic success messages.</p></article><article><span>03</span><h3>Take the evidence</h3><p>Export JSON snapshots or import a trace from your own adapter.</p></article></section>
   </main><footer><p>Built by <a href="https://github.com/ufodia">Ufodia</a> · Open source under MIT · <a href="https://buymeacoffee.com/ufodia" target="_blank" rel="noreferrer">Support ↗</a></p><p>These experiments explain patterns. They do not certify a production agent.</p></footer>`;
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -59,7 +59,16 @@ function render() {
     const row = document.createElement('div'); row.className = `trace-row ${snapshot.event.tone}`;
     const number = document.createElement('span'); number.className = 'trace-number'; number.textContent = String(snapshot.event.step).padStart(2, '0');
     const description = document.createElement('div'); const strong = document.createElement('strong'); strong.textContent = snapshot.event.label; const detail = document.createElement('p'); detail.textContent = snapshot.event.detail; description.append(strong, detail);
-    const node = document.createElement('span'); node.className = 'trace-node'; node.textContent = snapshot.event.node.toUpperCase(); row.append(number, description, node); timeline.append(row);
+    const node = document.createElement('span'); node.className = 'trace-node'; node.textContent = snapshot.event.node.toUpperCase();
+    if (!imported && scenario === 'late-handoff') {
+      const guarded = pair[1].snapshots[snapshot.event.step - 1];
+      if (guarded) {
+        const evidence = document.createElement('p');
+        evidence.textContent = 'Guarded: ' + guarded.event.label + ' - ' + guarded.event.detail;
+        description.append(evidence);
+      }
+    }
+    row.append(number, description, node); timeline.append(row);
   }
 }
 byId('play').addEventListener('click', () => {

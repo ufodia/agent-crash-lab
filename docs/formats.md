@@ -27,7 +27,7 @@ Each exported file is one trace. You can import a built-in export unchanged or g
 | Field | Contract |
 | --- | --- |
 | `format` | Exactly `agent-crash-lab/1` |
-| `scenario` | `timeout-after-commit`, `duplicate-delivery`, `partial-batch`, `stale-state`, `out-of-order-reply`, or `late-lookup` |
+| `scenario` | `timeout-after-commit`, `duplicate-delivery`, `partial-batch`, `stale-state`, `out-of-order-reply`, `late-lookup`, or `late-handoff` |
 | `policy` | `naive` or `safe`; an author-supplied label for imported traces |
 | `snapshots` | 1–1,000 entries, in playback order |
 | `event.step` | Consecutive integers starting at 1 |

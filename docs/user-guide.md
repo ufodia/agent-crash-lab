@@ -15,7 +15,7 @@ The guarded policy reuses an operation ID. The server recognizes that ID and ret
 
 **Run experiment** advances automatically. **Pause** freezes the cursor. **Step** stops playback and advances one event. **Reset** returns to event zero. Changing the pace pauses a running experiment. Select a different scenario to leave an imported trace and return to built-in comparisons.
 
-The left timeline shows the naive policy (or the imported trace). Both policy cards show their own state at the cursor. Timelines have different lengths in the stale-state case; a completed policy retains its last snapshot.
+The left timeline shows the naive policy (or the imported trace). In One tick too late, each step also shows the guarded event. The handoff includes the original operation ID for review. The modeled result arrives one tick after the polling window closes. Both policy cards show their own state at the cursor. Timelines have different lengths in the stale-state case; a completed policy retains its last snapshot.
 
 ## Exports and imports
 
