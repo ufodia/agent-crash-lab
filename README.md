@@ -6,7 +6,7 @@
 <p align="center"><a href="https://buymeacoffee.com/ufodia"><img src="docs/assets/coffee.svg" alt="Buy Ufodia a coffee" width="190" height="46"></a></p>
 
 
-**[Open the live app ↗](https://agent-crash-lab-lyart.vercel.app/)** · [Deployment guide](docs/DEPLOYMENT.md)
+**[Open the live app ↗](https://agent-crash-lab.selimoglu.org/)** · [Deployment guide](docs/DEPLOYMENT.md)
 
 ## A retry is not always a recovery
 
