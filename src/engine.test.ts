@@ -31,6 +31,10 @@ describe('durable side effects', () => {
     const handoff = safe.find(s => s.event.label === 'Hand off for review')!;
     expect(handoff.value).toContain('video:104');
     expect(handoff.event.detail).toContain('video:104');
+    const lastLookup = safe.find(s => s.event.label === 'First lookup empty')!;
+    const originalResult = safe.find(s => s.event.label === 'Original result appears')!;
+    expect(handoff.event.detail).toContain(`Last lookup: step ${lastLookup.event.step}`);
+    expect(handoff.event.detail).toContain(`scheduled for step ${originalResult.event.step}`);
     expect(handoff.effects).toEqual([]);
     expect(safe.at(-1)!.effects).toEqual(['render:104']);
     expect(simulate('late-handoff', 'naive').snapshots.at(-1)!.effects).toEqual(['render:104', 'render:104']);

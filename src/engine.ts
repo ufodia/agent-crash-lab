@@ -42,7 +42,7 @@ export function simulate(scenario: ScenarioId, policy: Policy): Trace {
     add('Polling window expires', 'The bounded polling window ends without a result.', 'agent', 'warning');
     if (safe) {
       value = 'Review pending: video:104';
-      add('Hand off for review', 'Show original operation ID video:104 and the unknown outcome. Check this ID before considering another render.', 'agent', 'warning');
+      add('Hand off for review', 'Show original operation ID video:104 and the unknown outcome. Last lookup: step 3. In this simulation the original result is scheduled for step 6. Check the ID before considering another render.', 'agent', 'warning');
       effects.push('render:104'); value = 'Original result available: video:104';
       add('Original result appears', 'One tick after the window closes, the original job completes.', 'store', 'success');
       value = 'Reconciled: video:104';

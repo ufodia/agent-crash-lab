@@ -70,7 +70,7 @@ test('late handoff exposes the original operation ID after the polling window',a
   await page.goto('/');
   await page.getByRole('button',{name:/One tick too late/}).click();
   for(let n=0;n<5;n++) await page.locator('#step').click();
-  await expect(page.getByText('Guarded: Hand off for review - Show original operation ID video:104 and the unknown outcome. Check this ID before considering another render.')).toBeVisible();
+  await expect(page.getByText('Guarded: Hand off for review - Show original operation ID video:104 and the unknown outcome. Last lookup: step 3. In this simulation the original result is scheduled for step 6. Check the ID before considering another render.')).toBeVisible();
   await expect(page.locator('#safe-value')).toHaveText('Review pending: video:104');
   for(let n=0;n<2;n++) await page.locator('#step').click();
   await expect(page.locator('#naive-effects')).toHaveText('2');
